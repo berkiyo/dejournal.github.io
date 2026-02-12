@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dejournal is your private space to write, reflect, and remember what matters. Privacy-first journaling with mood tracking, calendar search, and encrypted backups.">
+  <title>Dejournal | Private Journaling, Beautifully Simple</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fc;
+      --bg-elevated: rgba(255, 255, 255, 0.82);
+      --surface: #ffffff;
+      --ink: #0f1f3f;
+      --ink-muted: #3a4c6f;
+      --line: #d9e0ef;
+      --navy: #112a55;
+      --navy-soft: #183d78;
+      --gold: #c59b54;
+      --gold-soft: #e8d2a6;
+      --shadow: 0 18px 60px rgba(17, 42, 85, 0.12);
+      --hero-glow: radial-gradient(circle at 20% 20%, rgba(197, 155, 84, 0.26), transparent 45%), radial-gradient(circle at 80% 20%, rgba(24, 61, 120, 0.16), transparent 55%);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #091225;
+      --bg-elevated: rgba(11, 24, 46, 0.7);
+      --surface: #0f1d37;
+      --ink: #e9eefb;
+      --ink-muted: #9eb1d8;
+      --line: rgba(174, 190, 219, 0.18);
+      --navy: #9db6e7;
+      --navy-soft: #6f8ec6;
+      --gold: #e0bd7a;
+      --gold-soft: rgba(224, 189, 122, 0.2);
+      --shadow: 0 20px 65px rgba(0, 0, 0, 0.38);
+      --hero-glow: radial-gradient(circle at 20% 15%, rgba(224, 189, 122, 0.2), transparent 45%), radial-gradient(circle at 80% 25%, rgba(111, 142, 198, 0.25), transparent 55%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image:
+        linear-gradient(180deg, rgba(197, 155, 84, 0.08), transparent 35%),
+        linear-gradient(130deg, rgba(17, 42, 85, 0.08), transparent 55%),
+        var(--hero-glow);
+      background-attachment: fixed;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 2.4rem));
+      margin: 0 auto;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--navy);
+    }
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      box-shadow: 0 8px 24px rgba(17, 42, 85, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      align-items: center;
+    }
+
+    .theme-toggle {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.5rem 0.9rem;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      padding: 5.5rem 0 4.25rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 2.4rem;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.38rem 0.8rem;
+      background: var(--surface);
+      color: var(--navy-soft);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Fraunces", Georgia, serif;
+      line-height: 1.03;
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: -0.02em;
+      max-width: 12ch;
+      color: var(--navy);
+    }
+
+    .hero p {
+      margin: 1.2rem 0 0;
+      max-width: 58ch;
+      color: var(--ink-muted);
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 0.9rem;
+      border: 1px solid transparent;
+      padding: 0.85rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      min-width: 168px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy), #1f4683);
+      color: #ffffff;
+      box-shadow: 0 16px 34px rgba(17, 42, 85, 0.3);
+    }
+
+    .btn-soft {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn small {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    .pill-row {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .mockup {
+      justify-self: end;
+      width: min(390px, 100%);
+      border-radius: 2.2rem;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.82));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    [data-theme="dark"] .mockup {
+      background: linear-gradient(180deg, rgba(14, 30, 59, 0.92), rgba(10, 24, 48, 0.92));
+    }
+
+    .mockup-head {
+      padding: 1.2rem 1.25rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .mockup-head img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .mockup-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .card-stack {
+      padding: 0.8rem 1.1rem 1.25rem;
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: var(--surface);
+      padding: 0.8rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .mini-card strong {
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .mini-card span {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .mood-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #5f7ec6 0%, #8ca9dc 40%, var(--gold) 100%);
+      margin-top: 0.35rem;
+    }
+
+    section {
+      padding: 2rem 0 1rem;
+    }
+
+    .section-title {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+      margin: 0 0 0.8rem;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .section-copy {
+      margin: 0;
+      color: var(--ink-muted);
+      line-height: 1.7;
+      max-width: 64ch;
+    }
+
+    .feature-grid {
+      margin-top: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .feature {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 1.1rem;
+      padding: 1rem;
+      box-shadow: 0 8px 24px rgba(15, 31, 63, 0.06);
+    }
+
+    .feature h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.91rem;
+      line-height: 1.55;
+    }
+
+    .split {
+      margin-top: 1.45rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 1.2rem;
+      background: var(--surface);
+      padding: 1.15rem;
+    }
+
+    .panel h3 {
+      margin-top: 0;
+      margin-bottom: 0.6rem;
+      color: var(--ink);
+      font-size: 1.05rem;
+    }
+
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      font-size: 0.93rem;
+    }
+
+    .list li {
+      position: relative;
+      padding-left: 1rem;
+    }
+
+    .list li::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--gold);
+      position: absolute;
+      left: 0;
+      top: 0.52rem;
+      box-shadow: 0 0 0 4px var(--gold-soft);
+    }
+
+    .cta-block {
+      margin: 4rem 0 4.2rem;
+      border-radius: 1.6rem;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 8% 25%, rgba(224, 189, 122, 0.16), transparent 35%),
+        radial-gradient(circle at 90% 70%, rgba(17, 42, 85, 0.2), transparent 40%),
+        var(--surface);
+      box-shadow: var(--shadow);
+      padding: clamp(1.5rem, 4vw, 2.6rem);
+      text-align: center;
+    }
+
+    .cta-block h2 {
+      margin: 0;
+      font-family: "Fraunces", Georgia, serif;
+      color: var(--navy);
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      letter-spacing: -0.01em;
+    }
+
+    .cta-block p {
+      margin: 0.85rem auto 0;
+      max-width: 58ch;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    footer {
+      padding: 0 0 2.2rem;
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: reveal 0.75s ease forwards;
+    }
+
+    .reveal-delay-1 { animation-delay: 0.08s; }
+    .reveal-delay-2 { animation-delay: 0.16s; }
+    .reveal-delay-3 { animation-delay: 0.24s; }
+
+    @keyframes reveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        padding-top: 4rem;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mockup {
+        justify-self: start;
+      }
+
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links a {
+        display: none;
+      }
+
+      .feature-grid,
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto;
+        animation-duration: 0ms !important;
+        transition-duration: 0ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="images/app_logo_icon.png" alt="Dejournal app icon">
+        <span>Dejournal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#download">Download</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">Privacy-first journaling</span>
+          <h1>Your private space to write, reflect, and remember.</h1>
+          <p>
+            Dejournal helps you capture daily thoughts, track mood over time, and organize memories with tags, calendar browse, and smart search. Everything stays under your control with local on-device storage, app lock options, and encrypted backups.
+          </p>
+          <div class="hero-actions" id="download">
+            <a class="btn btn-primary" href="#" aria-label="iOS app coming soon">
+              <span>
+                Download for iOS
+                <small>Coming soon</small>
+              </span>
+            </a>
+            <a class="btn btn-soft" href="#" aria-label="Android app coming soon">
+              <span>
+                Download for Android
+                <small>Coming soon</small>
+              </span>
+            </a>
+          </div>
+          <div class="pill-row">
+            <span class="pill">No account required</span>
+            <span class="pill">Encrypted JSON backups</span>
+            <span class="pill">Biometric and PIN lock</span>
+          </div>
+        </div>
+        <article class="mockup reveal reveal-delay-1" aria-label="Dejournal app preview">
+          <div class="mockup-head">
+            <img src="images/app_logo_icon.png" alt="">
+            <span class="mockup-title">Today in Dejournal</span>
+          </div>
+          <div class="card-stack">
+            <div class="mini-card">
+              <strong>Morning reflection</strong>
+              <span>Tagged with #focus and #gratitude, with photos from your walk.</span>
+            </div>
+            <div class="mini-card">
+              <strong>Mood trends</strong>
+              <span>Track shifts by week or month using interactive charts.</span>
+              <div class="mood-track" aria-hidden="true"></div>
+            </div>
+            <div class="mini-card">
+              <strong>Secure backup ready</strong>
+              <span>Export and protect backups with PIN-based encryption.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2 class="section-title reveal">Everything you need for consistent journaling</h2>
+        <p class="section-copy reveal reveal-delay-1">
+          Write with rich formatting, attach photos, set mood for each entry, and browse your timeline with calendar and search filters. Dejournal is built to keep your writing habit simple, personal, and easy to return to every day.
+        </p>
+        <div class="feature-grid">
+          <article class="feature reveal reveal-delay-1">
+            <h3>Rich-text writing</h3>
+            <p>Format entries with clean tools, edit timestamps, and favorite moments that matter.</p>
+          </article>
+          <article class="feature reveal reveal-delay-2">
+            <h3>Photos and tags</h3>
+            <p>Attach images from camera or gallery, then tag entries for fast organization.</p>
+          </article>
+          <article class="feature reveal reveal-delay-3">
+            <h3>Mood tracking</h3>
+            <p>Set mood per entry, switch mood sets, and view trends with interactive charts.</p>
+          </article>
+          <article class="feature reveal reveal-delay-1">
+            <h3>Calendar and search</h3>
+            <p>Browse by day and find entries by content, tags, and date ranges in seconds.</p>
+          </article>
+          <article class="feature reveal reveal-delay-2">
+            <h3>Backup and restore</h3>
+            <p>Export or import all data as JSON, with optional PIN-based backup encryption.</p>
+          </article>
+          <article class="feature reveal reveal-delay-3">
+            <h3>Share when you choose</h3>
+            <p>Export single entries to PDF and save, print, or share while keeping control.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="container">
+        <div class="split">
+          <article class="panel reveal">
+            <h3>Privacy first, by design</h3>
+            <ul class="list">
+              <li>Your journal stays local on your device by default.</li>
+              <li>No account required to start writing.</li>
+              <li>App lock with PIN and biometric authentication.</li>
+              <li>Security settings stay in your control.</li>
+            </ul>
+          </article>
+          <article class="panel reveal reveal-delay-1">
+            <h3>Designed around your routine</h3>
+            <ul class="list">
+              <li>Light, dark, or system appearance inside the app.</li>
+              <li>Theme color, font, and list density preferences.</li>
+              <li>Structure entries around memories, reflection, and mood.</li>
+              <li>Build a daily journaling habit with clarity and calm.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="cta-block reveal">
+          <h2>Journaling with clarity, privacy, and control.</h2>
+          <p>
+            Dejournal is preparing for release on iOS and Android. Join early and be first to know when downloads go live.
+          </p>
+          <div class="hero-actions" style="justify-content:center;">
+            <a class="btn btn-primary" href="#" aria-label="Get iOS release updates">
+              <span>
+                iOS Release
+                <small>Coming soon</small>
+              </span>
+            </a>
+            <a class="btn btn-soft" href="#" aria-label="Get Android release updates">
+              <span>
+                Android Release
+                <small>Coming soon</small>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Dejournal • Private journal with mood tracking, calendar search, and encrypted backups.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var button = document.getElementById("theme-toggle");
+      var savedTheme = localStorage.getItem("dejournal-theme");
+      var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var theme = savedTheme || (prefersDark ? "dark" : "light");
+
+      function applyTheme(nextTheme) {
+        root.setAttribute("data-theme", nextTheme);
+        button.textContent = nextTheme === "dark" ? "Light mode" : "Dark mode";
+      }
+
+      applyTheme(theme);
+
+      button.addEventListener("click", function () {
+        theme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(theme);
+        localStorage.setItem("dejournal-theme", theme);
+      });
+    })();
+  </script>
+</body>
+</html>
